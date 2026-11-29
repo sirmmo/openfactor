@@ -38,6 +38,10 @@ jobs:
           cp -r site _site
           cp target/wasm32-unknown-unknown/wasm/openfactor_client.wasm _site/play/openfactor.wasm
           cp -r target/doc _site/api
+          # The play page's service worker: its cache is named after the commit, and it
+          # caches every file of the game when it installs (see site/play/sw.js).
+          sed -i "s/__BUILD__/${GITHUB_SHA::12}/" _site/play/sw.js
+          (cd _site/play && find assets -type f ! -name '*.txt' | LC_ALL=C sort > offline-files.txt)
 
       - uses: actions/upload-pages-artifact@v5
         with:

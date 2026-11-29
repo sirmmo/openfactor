@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play OpenFactor</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f2329">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OpenFactor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="wavedash.js"></script>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 <style>
@@ -263,6 +271,7 @@
     <button id="g-reset">Start over</button>
   </div>
   <p class="note">Saves hold the whole factory: buildings, belts, stock and research. A file can be loaded on any browser with the same rules.</p>
+  <div class="game-actions" id="g-install" hidden></div>
   <h3>Play together</h3>
   <div id="t-solo">
     <p class="note">Share your factory: friends join with a code and build in it with you. Your browser runs the game, so keep this tab open.</p>
@@ -2442,6 +2451,54 @@
   if (new URLSearchParams(location.search).get('view') === '3d') toggle3d();
   requestAnimationFrame(frame);
   window.WavedashHook?.ready(); // on Wavedash: loaded, show the factory
+})();
+</script>
+<script>
+// Installing as an app: the service worker (sw.js) makes the page work offline, and the Game
+// panel offers to install it. Only on a web server and in the top window: never inside another
+// site's frame, such as Wavedash's or itch.io's, whose builds leave sw.js out.
+(() => {
+  let top = false;
+  try { top = window.top === window; } catch { /* a cross-origin frame */ }
+  if (top && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register('sw.js').catch((error) => console.warn('No offline support:', error));
+  }
+  const slot = document.getElementById('g-install');
+  const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  // iPhones and iPads have no install prompt; Safari's Share menu does it instead.
+  const apple = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let installPrompt = null;
+  function show() {
+    slot.replaceChildren();
+    slot.hidden = true;
+    if (!top || installed()) return;
+    if (installPrompt) {
+      const button = document.createElement('button');
+      button.textContent = '⤓ Install the app';
+      button.addEventListener('click', async () => {
+        const p = installPrompt;
+        installPrompt = null;
+        show();
+        await p.prompt();
+        await p.userChoice.catch(() => {});
+      });
+      const note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = 'Full screen with a home-screen icon. It plays offline too, alone; building together needs a connection.';
+      slot.append(button, note);
+    } else if (apple) {
+      const hint = document.createElement('p');
+      hint.className = 'note';
+      hint.innerHTML = 'To install it as an app: tap <b>Share</b>, then <b>Add to Home Screen</b>. It plays offline too, alone.';
+      slot.append(hint);
+    } else {
+      return;
+    }
+    slot.hidden = false;
+  }
+  window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); installPrompt = event; show(); });
+  window.addEventListener('appinstalled', () => { installPrompt = null; show(); });
+  show();
 })();
 </script>
 </body>

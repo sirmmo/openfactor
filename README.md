@@ -74,6 +74,18 @@ The language follows citysim's GlassBox scripts, with additions for logistics.
 The docs and play pages live in `site/`. Every push to `main` tests the code,
 builds the WebAssembly client and publishes both to GitHub Pages.
 
+## Install it
+
+The play page installs as an app (a Progressive Web App). On a phone, open
+https://ingmmo.com/openfactor/play/ and choose **Install the app** in the Game panel, or the
+browser's "Install app" / "Add to Home screen" (on an iPhone or iPad: **Share**, then **Add to
+Home Screen**); on a desktop, use the install icon in Chrome's or Edge's address bar. It opens
+full screen from its own icon. The whole game (about 8 MB, art and 3D models included) is
+cached when it installs, so it plays offline: every rule set, puzzles, saves and the 3D view.
+Building together needs a connection. A new version shows up the next time it is opened
+online. The manifest, icons and service worker are in `site/play/`; the Wavedash and itch.io
+builds leave the worker out.
+
 ## Licence and credits
 
 The code is licensed under the GNU General Public License, version 2 or later.

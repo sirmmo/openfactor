@@ -3,7 +3,7 @@
 #   sh tools/wavedash.sh [openfactor]
 # wavedash.toml (at the root) says where: _wavedash/, filled here with the play page the way the
 # Pages workflow builds it (site/play/ and the WebAssembly client; not the docs or the API
-# reference), its "Docs" link pointing to the published docs. With the `wavedash` CLI on PATH it
+# reference; no service worker), its "Docs" link pointing to the published docs. With the `wavedash` CLI on PATH it
 # then runs `wavedash build push` (WAVEDASH_TOKEN from the environment); without it, or with
 # WAVEDASH_DRY_RUN=1, it only says what it would push. Publishing a build is a separate step.
 # The game id: WAVEDASH_GAME_ID_OPENFACTOR or WAVEDASH_GAME_ID, else game_id in wavedash.toml.
@@ -67,5 +67,7 @@ cargo build --locked --profile wasm --target wasm32-unknown-unknown -p openfacto
 rm -rf _wavedash
 cp -r site/play _wavedash
 cp target/wasm32-unknown-unknown/wasm/openfactor_client.wasm _wavedash/openfactor.wasm
+# No service worker inside Wavedash's or itch.io's frame (the page would not register it there anyway).
+rm -f _wavedash/sw.js
 edit _wavedash/index.html -e 's#<a class="chip" href="\.\./">#<a class="chip" href="https://ingmmo.com/openfactor/" target="_blank" rel="noopener">#'
 push openfactor . _wavedash
